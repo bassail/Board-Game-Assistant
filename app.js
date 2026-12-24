@@ -285,6 +285,26 @@ const actions = {
   },
 };
 
+// ---------- Bouton retour de l'appareil ou du navigateur ----------
+// L'historique du navigateur a autant d'étapes que l'écran a de niveaux sous l'accueil.
+const DEPTH = { home: 0, setup: 1, match: 1, entry: 2 };
+const BACK = { setup: 'home', match: 'home', entry: 'closeEntry' };
+const historyDepth = () => history.state?.depth ?? 0;
+let rewinding = false; // history.go() est asynchrone : son popstate n'est pas un appui sur Retour
+const syncHistory = () => {
+  if (rewinding) return;
+  const want = DEPTH[state.view], at = historyDepth();
+  for (let depth = at + 1; depth <= want; depth++) history.pushState({ depth }, '');
+  if (at > want) { rewinding = true; history.go(want - at); }
+};
+addEventListener('popstate', () => {
+  if (rewinding) { rewinding = false; syncHistory(); return; }
+  if ($('#ask').open) { $('#ask').close(); syncHistory(); return; }
+  error = '';
+  while (DEPTH[state.view] > historyDepth()) actions[BACK[state.view]]();
+  update();
+});
+
 // ---------- Rendu ----------
 let shown = null;
 const render = () => {
@@ -299,6 +319,7 @@ const render = () => {
   $('.tiles [aria-pressed=true], .sheet [aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
   const table = $('.scroll');
   if (table) table.scrollLeft = table.scrollWidth;
+  syncHistory();
 };
 const update = () => { save(); render(); };
 
