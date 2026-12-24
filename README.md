@@ -6,6 +6,11 @@ n'importe quel hébergement statique pour y accéder depuis un téléphone. Les 
 
 Tests : `node test.mjs`
 
+## Déploiement
+
+Chaque push sur `main` lance les tests puis déploie sur <https://bassail.github.io/Board-Game-Assistant/>
+(`.github/workflows/deploy.yml`). À faire une seule fois : dans les réglages du dépôt, Pages > Source > GitHub Actions.
+
 ## Ajouter un jeu
 
 1. Créer `games/mon-jeu.js` (prendre `games/6-qui-prend.js` pour modèle).
